@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>坦克大战 - Tank Battle Game</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 游戏标题 -->
+        <header>
+            <h1>🎮 坦克大战</h1>
+            <p class="subtitle">Tank Battle Game</p>
+        </header>
+
+        <!-- 游戏信息面板 -->
+        <div class="info-panel">
+            <div class="info-item">
+                <span class="label">关卡:</span>
+                <span class="value" id="currentLevel">1</span>
+            </div>
+            <div class="info-item">
+                <span class="label">生命:</span>
+                <span class="value" id="playerLives">3</span>
+            </div>
+            <div class="info-item">
+                <span class="label">分数:</span>
+                <span class="value" id="playerScore">0</span>
+            </div>
+            <div class="info-item">
+                <span class="label">敌人:</span>
+                <span class="value" id="enemiesLeft">0</span>
+            </div>
+            <div class="info-item">
+                <button id="pauseBtn" class="btn btn-small">暂停</button>
+            </div>
+        </div>
+
+        <!-- 游戏画布容器 -->
+        <div class="game-container">
+            <canvas id="gameCanvas" width="832" height="832"></canvas>
+
+            <!-- 游戏消息 -->
+            <div id="gameMessage" class="game-message"></div>
+
+            <!-- 开始菜单 -->
+            <div id="menu" class="overlay">
+                <div class="menu-content">
+                    <h2>🎮 坦克大战</h2>
+                    <div class="instructions">
+                        <h3>游戏说明</h3>
+                        <div class="instruction-section">
+                            <h4>控制方式:</h4>
+                            <ul>
+                                <li>⬆️⬇️⬅️➡️ 或 WASD - 移动坦克</li>
+                                <li>空格键 或 J - 射击</li>
+                                <li>ESC - 暂停游戏</li>
+                            </ul>
+                        </div>
+                        <div class="instruction-section">
+                            <h4>道具说明:</h4>
+                            <ul>
+                                <li>❤️ - 增加一条生命</li>
+                                <li>🛡️ - 获得护盾保护</li>
+                                <li>⭐ - 火力升级</li>
+                                <li>💣 - 消灭所有敌人</li>
+                                <li>❄️ - 冻结所有敌人</li>
+                                <li>🏰 - 基地防护</li>
+                            </ul>
+                        </div>
+                        <div class="instruction-section">
+                            <h4>敌人类型:</h4>
+                            <ul>
+                                <li>红色 - 普通坦克 (100分)</li>
+                                <li>粉色 - 快速坦克 (200分)</li>
+                                <li>蓝色 - 重型坦克 (300分)</li>
+                                <li>紫色 - BOSS坦克 (500分)</li>
+                            </ul>
+                        </div>
+                        <div class="instruction-section">
+                            <h4>地图元素:</h4>
+                            <ul>
+                                <li>砖墙 - 可被摧毁</li>
+                                <li>钢墙 - 无法摧毁</li>
+                                <li>水域 - 无法通过</li>
+                                <li>草地 - 可通过但遮挡视野</li>
+                                <li>冰面 - 可通过</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button id="startBtn" class="btn btn-large">开始游戏</button>
+                    <p class="hint">按 Enter 键开始</p>
+                </div>
+            </div>
+
+            <!-- 游戏结束画面 -->
+            <div id="gameOverScreen" class="overlay" style="display: none;">
+                <div class="menu-content">
+                    <h2 class="game-over-title">💥 游戏结束</h2>
+                    <p class="reason" id="gameOverReason"></p>
+                    <p class="final-score">最终分数: <span id="finalScore">0</span></p>
+                    <button id="restartBtn" class="btn btn-large">重新开始</button>
+                </div>
+            </div>
+
+            <!-- 关卡完成画面 -->
+            <div id="levelCompleteScreen" class="overlay" style="display: none;">
+                <div class="menu-content">
+                    <h2 class="level-complete-title">🎉 关卡完成!</h2>
+                    <p class="completed-level">完成关卡: <span id="completedLevel">1</span></p>
+                    <p class="level-score">本关分数: <span id="levelScore">0</span></p>
+                    <button id="nextLevelBtn" class="btn btn-large">下一关</button>
+                </div>
+            </div>
+
+            <!-- 胜利画面 -->
+            <div id="victoryScreen" class="overlay" style="display: none;">
+                <div class="menu-content">
+                    <h2 class="victory-title">🏆 恭喜通关!</h2>
+                    <p class="victory-message">你已经完成了所有关卡!</p>
+                    <p class="final-score">总分数: <span id="victoryScore">0</span></p>
+                    <button id="restartBtn" class="btn btn-large">重新开始</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏提示 -->
+        <div class="tips">
+            <h3>游戏提示</h3>
+            <ul>
+                <li>保护基地是首要任务，基地被摧毁游戏立即结束</li>
+                <li>善用道具可以让游戏变得更简单</li>
+                <li>注意敌人的颜色，不同颜色代表不同难度</li>
+                <li>草地可以作为掩护，但要小心敌人也会利用</li>
+                <li>护盾状态下可以无敌，充分利用这段时间</li>
+            </ul>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>坦克大战 | Tank Battle Game © 2024</p>
+            <p class="credits">经典游戏重制版 - 用Canvas和JavaScript制作</p>
+        </footer>
+    </div>
+
+    <!-- 加载所有JavaScript文件 -->
+    <script src="js/game-engine.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/tank.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
